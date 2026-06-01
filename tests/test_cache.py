@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from snack.cache import compute_cache_key, get_or_create_venv
+from snack.cache import compute_cache_key, get_or_create_venv, install_into_venv
 
 
 def write_snack(path: Path, content: str) -> Path:
@@ -104,3 +104,35 @@ def test_stale_building_dir_is_cleaned(monkeypatch: pytest.MonkeyPatch, tmp_path
     result = get_or_create_venv(cache_root, key, runtime_root)
     assert result == expected
     assert not building.exists()
+
+
+def test_requirements_take_priority_over_frontmatter_dependencies(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    venv = tmp_path / "venv"
+    (venv / "bin").mkdir(parents=True)
+    (venv / "bin" / "python").write_text("#!/bin/sh\n", encoding="utf-8")
+    runtime_root = tmp_path / "runtime"
+    runtime_root.mkdir()
+    requirements = tmp_path / "requirements.txt"
+    requirements.write_text("requests==2.28.0\n", encoding="utf-8")
+    commands: list[list[str]] = []
+
+    def fake_run(uv_path: str, args: list[str], **kwargs) -> subprocess.CompletedProcess[str]:
+        cmd = [uv_path] + list(args)
+        commands.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr("snack.cache._run_uv_command", fake_run)
+
+    install_into_venv(
+        venv,
+        runtime_root,
+        requirements=requirements,
+        dependencies=["requests>=2.32", "beautifulsoup4"],
+    )
+
+    joined = [" ".join(command) for command in commands]
+    assert any("-r" in command and "requirements.txt" in command for command in joined)
+    assert any("beautifulsoup4" in command for command in joined)
+    assert not any("requests>=2.32" in command for command in joined)

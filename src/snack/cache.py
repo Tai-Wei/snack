@@ -5,6 +5,7 @@ from __future__ import annotations
 import fcntl
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -19,6 +20,28 @@ def _normalize_dependency_list(deps: Optional[Sequence[str]]) -> list[str]:
 
     normalized = sorted({str(dep).strip() for dep in deps if str(dep).strip()})
     return normalized
+
+
+def _dependency_name(spec: str) -> str | None:
+    line = spec.strip()
+    if not line or line.startswith("#") or line.startswith("-"):
+        return None
+    line = line.split("#", 1)[0].strip()
+    match = re.match(r"^([A-Za-z0-9_.-]+)", line)
+    if not match:
+        return None
+    return match.group(1).lower().replace("_", "-").replace(".", "-")
+
+
+def _requirement_names(requirements: Path | None) -> set[str]:
+    if requirements is None or not requirements.exists():
+        return set()
+    names: set[str] = set()
+    for line in requirements.read_text(encoding="utf-8").splitlines():
+        name = _dependency_name(line)
+        if name:
+            names.add(name)
+    return names
 
 
 def _hash_file(path: Path) -> str:
@@ -78,7 +101,11 @@ def install_into_venv(
     if requirements is not None and requirements.exists():
         _run_uv_command(uv_path, ["pip", "install", "--python", str(python_path), "-r", str(requirements)])
 
+    requirement_names = _requirement_names(requirements)
     for dep in _normalize_dependency_list(dependencies):
+        dep_name = _dependency_name(dep)
+        if dep_name and dep_name in requirement_names:
+            continue
         _run_uv_command(uv_path, ["pip", "install", "--python", str(python_path), dep])
 
 
