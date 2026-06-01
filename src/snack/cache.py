@@ -82,11 +82,16 @@ def install_into_venv(
         _run_uv_command(uv_path, ["pip", "install", "--python", str(python_path), dep])
 
 
-def clear_cache(cache_root: str | os.PathLike) -> None:
-    """Remove all cached virtual environment entries."""
+def clear_cache(cache_root: str | os.PathLike) -> int:
+    """Remove all cached virtual environment entries and return count removed."""
     cache = Path(cache_root)
+    venvs = cache / "venvs"
+    removed = 0
+    if venvs.exists():
+        removed = sum(1 for item in venvs.iterdir() if item.is_dir())
     if cache.exists():
         shutil.rmtree(cache)
+    return removed
 
 
 def _readable_ready(venv_dir: Path) -> bool:
