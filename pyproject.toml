@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "snack-runtime"
+version = "0.0.1"
+description = "Generic CLI runtime for portable snack tasks"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "click>=8.1",
+  "PyYAML>=6.0",
+  "croniter>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+snack = "snack.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/snack"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
