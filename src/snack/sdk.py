@@ -45,11 +45,10 @@ def _build_from_json_template(
         raise SnackLLMConfigError(
             "SNACK_LLM_COMMAND_JSON must be a JSON list of strings."
         )
-    rendered = [
+    return [
         _render_template_argument(item, prompt=prompt, system=system, model=model).strip()
         for item in template
     ]
-    return [item for item in rendered if item != ""]
 
 
 _BUILTIN_ADAPTERS: Dict[str, List[str]] = {
@@ -95,7 +94,7 @@ def _build_adapter_command(
         cli_name = os.path.basename(cli).lower()
         template = _BUILTIN_ADAPTERS.get(cli_name, _BUILTIN_ADAPTERS["generic-prompt-flag"]).copy()
     else:
-    # Unknown config without command template: caller did not provide a usable adapter.
+        # Unknown config without command template: caller did not provide a usable adapter.
         raise SnackLLMConfigError(
             "No SNACK_LLM_COMMAND_JSON, SNACK_LLM_ADAPTER, or SNACK_LLM_CLI configured."
         )
