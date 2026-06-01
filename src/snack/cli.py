@@ -114,6 +114,8 @@ def pack_cmd(folder: Path, output: Path | None, json_output: bool) -> None:
         from .packer import pack
 
         path = pack(folder, output)
+    except click.exceptions.Exit:
+        raise
     except Exception as exc:
         _handle_error(exc, json_output)
     payload = {"success": True, "path": str(path)}
@@ -152,8 +154,13 @@ def run_cmd(snacks_dir: Path, once_name: str | None, inputs: tuple[str, ...], js
         if once_name:
             result = run_snack_by_name(snacks_dir, once_name, dict(_parse_input(value) for value in inputs))
             payload = result.to_dict()
+            if not result.success:
+                _print_json(payload) if json_output else click.echo(json.dumps(payload, ensure_ascii=False))
+                raise click.exceptions.Exit(result.error_code or EXIT_CODES["runtime_error"])
         else:
             payload = run_cycle(snacks_dir).to_dict()
+    except click.exceptions.Exit:
+        raise
     except Exception as exc:
         _handle_error(exc, json_output)
     _print_json(payload) if json_output else click.echo(json.dumps(payload, ensure_ascii=False))
@@ -189,4 +196,3 @@ def _parse_input(raw: str) -> tuple[str, str]:
 
 if __name__ == "__main__":
     sys.exit(main())
-

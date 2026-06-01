@@ -16,13 +16,18 @@ from uuid import uuid4
 
 from . import __version__
 from .cache import compute_cache_key, get_or_create_venv
-from .exceptions import SnackSecurityError
+from .exceptions import SnackDependencyError, SnackParseError, SnackSecurityError
 from .models import CycleReport, RunResult, SnackManifest
 from .parser import parse_snack_md
 from .reporter import generate_report
 from .scheduler import is_due
 
 EMIT_PREFIX = "__SNACK_EMIT__:"
+EXIT_RUNTIME_ERROR = 1
+EXIT_VALIDATION_ERROR = 2
+EXIT_SECURITY_ERROR = 3
+EXIT_DEPENDENCY_ERROR = 4
+EXIT_TIMEOUT = 124
 
 
 def _utc_now() -> datetime:
@@ -100,6 +105,16 @@ def _dependency_list(unpacked_dir: Path, manifest: SnackManifest) -> list[str]:
 def _llm_tier(manifest: SnackManifest) -> str:
     tier = manifest.requires.get("llm", "none")
     return str(tier or "none")
+
+
+def _error_code_for_exception(exc: Exception) -> int:
+    if isinstance(exc, SnackSecurityError):
+        return EXIT_SECURITY_ERROR
+    if isinstance(exc, SnackDependencyError):
+        return EXIT_DEPENDENCY_ERROR
+    if isinstance(exc, (SnackParseError, ValueError)):
+        return EXIT_VALIDATION_ERROR
+    return EXIT_RUNTIME_ERROR
 
 
 def _runtime_root() -> Path:
@@ -226,6 +241,7 @@ def run_snack(
                 output=completed.stdout.strip() or None,
                 error=completed.stderr.strip() or f"entry exited with code {completed.returncode}",
                 duration=duration,
+                error_code=EXIT_RUNTIME_ERROR,
             )
         else:
             result = RunResult(
@@ -244,6 +260,7 @@ def run_snack(
             output=(exc.stdout or "").strip() if isinstance(exc.stdout, str) else exc.stdout,
             error=f"entry timed out after {exc.timeout} seconds",
             duration=duration,
+            error_code=EXIT_TIMEOUT,
         )
     except Exception as exc:
         duration = time.monotonic() - started
@@ -253,6 +270,7 @@ def run_snack(
             success=False,
             error=str(exc),
             duration=duration,
+            error_code=_error_code_for_exception(exc),
         )
     finally:
         if unpacked_dir.exists():

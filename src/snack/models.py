@@ -31,6 +31,7 @@ class RunResult:
     output: Optional[Any] = None
     error: Optional[str] = None
     duration: float = 0.0
+    error_code: Optional[int] = None
 
     def to_dict(self) -> Dict[str, Any]:
         timestamp = self.timestamp
@@ -43,6 +44,7 @@ class RunResult:
             "output": self.output,
             "error": self.error,
             "duration": self.duration,
+            "error_code": self.error_code,
         }
 
 

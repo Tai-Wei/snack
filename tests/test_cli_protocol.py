@@ -1,4 +1,5 @@
 import json
+import zipfile
 
 from click.testing import CliRunner
 
@@ -37,3 +38,16 @@ def test_list_json_works_without_host_specific_cli(tmp_path):
     assert payload["success"] is True
     assert payload["snacks"][0]["name"] == "demo"
 
+
+def test_run_once_security_failure_uses_stable_exit_code(tmp_path):
+    images = tmp_path / "images"
+    images.mkdir()
+    with zipfile.ZipFile(images / "bad.snack", "w") as archive:
+        archive.writestr("../evil.py", "print('bad')")
+
+    result = CliRunner().invoke(main, ["run", str(tmp_path), "--once", "bad", "--json"])
+
+    assert result.exit_code == 3
+    payload = json.loads(result.output)
+    assert payload["success"] is False
+    assert payload["error_code"] == 3
