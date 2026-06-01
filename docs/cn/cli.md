@@ -71,4 +71,3 @@ snack cache clear [SNACKS_DIR]
 - `124`：超时
 
 使用 `--json` 时，支持 JSON 输出的命令会以结构化 JSON 返回错误。
-

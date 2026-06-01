@@ -11,4 +11,3 @@ Describe the change and why it is needed.
 ## Notes
 
 Call out protocol, manifest, dependency, or compatibility impact.
-

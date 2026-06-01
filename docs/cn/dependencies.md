@@ -63,4 +63,3 @@ manifest 中保留简短依赖摘要。
 ```bash
 snack cache clear [SNACKS_DIR]
 ```
-

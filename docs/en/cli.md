@@ -75,4 +75,3 @@ Removes cached dependency virtual environments under `SNACKS_DIR/.snack-cache`.
 
 When `--json` is used, errors are emitted as structured JSON where the command
 supports JSON output.
-

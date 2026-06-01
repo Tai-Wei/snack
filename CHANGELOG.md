@@ -12,4 +12,3 @@
 - Small SDK for entry-script output, inputs, context paths, and host-provided LLM calls.
 - Example snack and runtime test suite.
 - Apache-2.0 license, bilingual documentation, GitHub templates, and CI workflow.
-

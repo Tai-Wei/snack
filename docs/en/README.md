@@ -30,4 +30,3 @@ extracted, validated, and prepared.
 Each snack may declare its own Python dependencies. The runtime installs those
 dependencies into an isolated cached virtual environment when needed, then
 reuses that environment for matching snack content and dependency inputs.
-

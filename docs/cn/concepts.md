@@ -64,4 +64,3 @@ reports/
 
 snack 入口脚本可以导入 `snack.sdk` helper，用来读取输入、定位上下文目录、输出 JSON
 结果，以及调用宿主配置好的 LLM CLI。
-

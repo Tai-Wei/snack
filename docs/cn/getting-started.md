@@ -69,4 +69,3 @@ requires:
 
 也可以在 snack 源目录中添加 `requirements.txt`。优先级和缓存行为见
 [依赖策略](dependencies.md)。
-

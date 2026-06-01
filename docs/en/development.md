@@ -50,4 +50,3 @@ uv run snack run --once hello /tmp/snack-work --json
 - The project supports Python 3.10 and newer.
 - The CLI protocol is the public integration surface for hosts.
 - Internal modules may change faster than the CLI protocol.
-

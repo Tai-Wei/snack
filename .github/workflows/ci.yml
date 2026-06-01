@@ -37,4 +37,3 @@ jobs:
 
       - name: Run tests
         run: uv run --python ${{ matrix.python-version }} --extra dev pytest
-

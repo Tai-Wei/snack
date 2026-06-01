@@ -74,4 +74,3 @@ Run cycles contain a timestamp, result list, and aggregate stats.
 The runner validates archive paths before extraction and rejects absolute paths,
 parent-directory traversal, Windows drive paths, backslash paths, and symlink
 entries.
-

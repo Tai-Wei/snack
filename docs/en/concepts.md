@@ -69,4 +69,3 @@ runs a specific snack immediately.
 
 Snack entry scripts may import `snack.sdk` helpers for reading inputs, finding
 the context directory, emitting JSON output, and calling a configured LLM CLI.
-

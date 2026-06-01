@@ -56,4 +56,3 @@ provide one of these command configurations:
 
 The SDK returns stdout from the configured command and raises a snack-specific
 exception if the command is unavailable, disabled, misconfigured, or fails.
-

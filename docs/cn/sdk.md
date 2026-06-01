@@ -54,4 +54,3 @@ answer = llm("Summarize the context files.")
 
 SDK 返回配置命令的 stdout。如果命令不可用、被禁用、配置错误或执行失败，会抛出
 snack 专用异常。
-

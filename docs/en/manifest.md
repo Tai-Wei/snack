@@ -80,4 +80,3 @@ SNACK_INPUT_USER_NAME=Ada
 ```
 
 Runtime `--input key=value` overrides manifest defaults.
-

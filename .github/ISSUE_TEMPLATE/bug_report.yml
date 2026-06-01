@@ -60,4 +60,3 @@ body:
         - Other
     validations:
       required: false
-

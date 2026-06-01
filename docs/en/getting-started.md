@@ -72,4 +72,3 @@ requires:
 
 Or add a `requirements.txt` file inside the snack source directory. See
 [Dependency policy](dependencies.md) for precedence and cache behavior.
-

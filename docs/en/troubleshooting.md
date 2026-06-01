@@ -61,4 +61,3 @@ the runner falls back to captured stdout.
 
 The runner uses `SNACK_TIMEOUT` seconds for entry execution and returns exit
 code `124` on timeout. The default timeout is 300 seconds.
-

@@ -50,4 +50,3 @@ uv run snack run --once hello /tmp/snack-work --json
 - 项目支持 Python 3.10 及更新版本。
 - CLI 协议是宿主集成的公开接口。
 - 内部模块可能比 CLI 协议变化得更快。
-
