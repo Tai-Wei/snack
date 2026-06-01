@@ -41,7 +41,7 @@ def compute_cache_key(snack_path: str | os.PathLike, deps: Optional[Sequence[str
 
 
 def _format_key_dir(cache_root: str | os.PathLike, cache_key: str) -> Path:
-    root = Path(cache_root)
+    root = Path(cache_root).resolve()
     venv_root = root / "venvs"
     venv_root.mkdir(parents=True, exist_ok=True)
     return venv_root / cache_key

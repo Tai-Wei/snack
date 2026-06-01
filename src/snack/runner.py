@@ -200,7 +200,12 @@ def run_snack(
         _safe_extract(snack, unpacked_dir)
         manifest = parse_snack_md(unpacked_dir / "SNACK.md")
         entry = _resolve_entry(unpacked_dir, manifest)
-        python_exe = _python_for_snack(snack, unpacked_dir, manifest, Path(snacks_dir) if snacks_dir else None)
+        python_exe = _python_for_snack(
+            snack,
+            unpacked_dir,
+            manifest,
+            Path(snacks_dir).resolve() if snacks_dir else None,
+        )
         env = _build_env(unpacked_dir, output_path, manifest, inputs)
         timeout = int(os.getenv("SNACK_TIMEOUT", "300"))
         completed = subprocess.run(
