@@ -10,14 +10,26 @@ SNACK_MD_TEMPLATE = """---
 name: {name}
 version: 0.1.0
 entry: scripts/run.py
+requires:
+  llm: none
+  dependencies: []
+---
 """
 
 RUN_SCRIPT_TEMPLATE = '''"""Default run script for a new snack."""
-from pathlib import Path
+
+import json
+import os
 
 
 def main() -> None:
-    print(f"Hello from {name}!")
+    payload = {{"message": "Hello from {name}!"}}
+    output_path = os.environ.get("SNACK_OUTPUT_PATH")
+    if output_path:
+        with open(output_path, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle)
+    else:
+        print("__SNACK_EMIT__:" + json.dumps(payload))
 
 
 if __name__ == "__main__":

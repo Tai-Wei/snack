@@ -36,8 +36,9 @@ def test_get_or_create_venv_reuses_ready_cache(monkeypatch: pytest.MonkeyPatch, 
     (venv_dir / ".ready").write_text("ready", encoding="utf-8")
     called: list[list[str]] = []
 
-    def fake_run(cmd: list[str], **kwargs) -> subprocess.CompletedProcess[str]:
-        called.append(list(cmd))
+    def fake_run(uv_path: str, args: list[str], **kwargs) -> subprocess.CompletedProcess[str]:
+        cmd = [uv_path] + list(args)
+        called.append(cmd)
         return subprocess.CompletedProcess(cmd, 0, "", "")
 
     monkeypatch.setattr("snack.cache._run_uv_command", fake_run)
@@ -55,7 +56,8 @@ def test_get_or_create_venv_builds_staging_and_marks_ready(monkeypatch: pytest.M
     expected_building = cache_root / "venvs" / f"{key}.building"
     commands: list[list[str]] = []
 
-    def fake_run(cmd: list[str], **kwargs) -> subprocess.CompletedProcess[str]:
+    def fake_run(uv_path: str, args: list[str], **kwargs) -> subprocess.CompletedProcess[str]:
+        cmd = [uv_path] + list(args)
         commands.append(list(cmd))
         if cmd[:3] == ["uv", "venv", str(expected_building)]:
             (expected_building / "bin").mkdir(parents=True, exist_ok=True)
@@ -91,12 +93,11 @@ def test_stale_building_dir_is_cleaned(monkeypatch: pytest.MonkeyPatch, tmp_path
     (building / "leftover" / "a.txt").write_text("leftover", encoding="utf-8")
     expected = cache_root / "venvs" / key
 
-    def fake_run(cmd: list[str], **kwargs) -> subprocess.CompletedProcess[str]:
+    def fake_run(uv_path: str, args: list[str], **kwargs) -> subprocess.CompletedProcess[str]:
+        cmd = [uv_path] + list(args)
         if cmd[:3] == ["uv", "venv", str(expected_building)]:
             (expected_building / "bin").mkdir(parents=True, exist_ok=True)
             (expected_building / "bin" / "python").write_text("#!/bin/sh\n", encoding="utf-8")
-            (expected / "bin").mkdir(parents=True, exist_ok=True)
-            (expected / "bin" / "python").write_text("#!/bin/sh\n", encoding="utf-8")
         return subprocess.CompletedProcess(cmd, 0, "", "")
 
     monkeypatch.setattr("snack.cache._run_uv_command", fake_run)
