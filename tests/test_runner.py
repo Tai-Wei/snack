@@ -14,7 +14,7 @@ def _write_snack_archive(
     schedule: str | None = None,
     script: str | None = None,
 ) -> Path:
-    schedule_line = f"schedule: {schedule}\n" if schedule is not None else ""
+    schedule_line = f"schedule: {json.dumps(schedule)}\n" if schedule is not None else ""
     script_body = script or (
         "import json, os\n"
         "with open(os.environ['SNACK_OUTPUT_PATH'], 'w', encoding='utf-8') as f:\n"
@@ -82,4 +82,3 @@ def test_run_cycle_runs_first_due_snack_and_writes_report(tmp_path: Path) -> Non
 
     assert report.stats == {"total": 1, "succeeded": 1, "failed": 0}
     assert list((tmp_path / "reports").glob("*.json"))
-
