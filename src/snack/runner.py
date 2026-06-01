@@ -281,7 +281,18 @@ def run_cycle(snacks_dir: str | Path) -> CycleReport:
     _ensure_work_dirs(root)
     results: list[RunResult] = []
     for snack_path in sorted((root / "images").glob("*.snack")):
-        manifest = _manifest_from_archive(snack_path, root / ".snack-tmp")
+        try:
+            manifest = _manifest_from_archive(snack_path, root / ".snack-tmp")
+        except Exception:
+            results.append(
+                run_snack(
+                    snack_path,
+                    root / "results",
+                    root / ".snack-tmp",
+                    snacks_dir=root,
+                )
+            )
+            continue
         if not is_due(manifest, root / "results"):
             continue
         results.append(
@@ -312,4 +323,3 @@ def _manifest_from_archive(snack_path: Path, tmp_dir: Path) -> SnackManifest:
 def _ensure_work_dirs(root: Path) -> None:
     for name in ("images", "results", "reports", ".snack-cache", ".snack-tmp"):
         (root / name).mkdir(parents=True, exist_ok=True)
-
