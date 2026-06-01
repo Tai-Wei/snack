@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 
@@ -32,6 +32,19 @@ class RunResult:
     error: Optional[str] = None
     duration: float = 0.0
 
+    def to_dict(self) -> Dict[str, Any]:
+        timestamp = self.timestamp
+        if timestamp.tzinfo is None:
+            timestamp = timestamp.replace(tzinfo=timezone.utc)
+        return {
+            "name": self.name,
+            "timestamp": timestamp.astimezone(timezone.utc).isoformat(),
+            "success": self.success,
+            "output": self.output,
+            "error": self.error,
+            "duration": self.duration,
+        }
+
 
 @dataclass(frozen=True)
 class CycleReport:
@@ -51,3 +64,13 @@ class CycleReport:
                 "failed": sum(1 for result in self.results if not result.success),
             },
         )
+
+    def to_dict(self) -> Dict[str, Any]:
+        timestamp = self.timestamp
+        if timestamp.tzinfo is None:
+            timestamp = timestamp.replace(tzinfo=timezone.utc)
+        return {
+            "timestamp": timestamp.astimezone(timezone.utc).isoformat(),
+            "results": [result.to_dict() for result in self.results],
+            "stats": self.stats,
+        }
