@@ -183,9 +183,9 @@ def run_snack(
     snacks_dir: str | Path | None = None,
     inputs: Mapping[str, str] | None = None,
 ) -> RunResult:
-    snack = Path(snack_path)
-    results_root = Path(results_dir)
-    tmp_root = Path(tmp_dir)
+    snack = Path(snack_path).resolve()
+    results_root = Path(results_dir).resolve()
+    tmp_root = Path(tmp_dir).resolve()
     tmp_root.mkdir(parents=True, exist_ok=True)
 
     timestamp = _utc_now()
